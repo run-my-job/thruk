@@ -1,30 +1,22 @@
 name: citest
 
-on:
-  push:
-  pull_request:
-  workflow_dispatch:
-    inputs:
-      debug_enabled:
-        type: boolean
-        description: 'Run the build with tmate debugging enabled (https://github.com/marketplace/actions/debugging-with-tmate)'
-        required: false
-        default: false
-
+on: push
 env:
   THRUK_TEST_MODULES_CACHE: /tmp/thruk_test_modules_cache
-  THRUK_CRITIC_CACHE_FILE:  /tmp/thruk_critic_cache_file
+  THRUK_CRITIC_CACHE_FILE: /tmp/thruk_critic_cache_file
 
 jobs:
   citest:
-    runs-on: ubuntu-24.04
+    runs-on: puzl-ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - name: perl -V
         run: perl -V
-      - name: Setup tmate session, see https://github.com/marketplace/actions/debugging-with-tmate
+      - name: Setup tmate session, see 
+          https://github.com/marketplace/actions/debugging-with-tmate
         uses: mxschmitt/action-tmate@v3
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.debug_enabled }}
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.debug_enabled
+          }}
       - uses: abbbi/github-actions-tune@v1
       - name: ./.ci/prepare_machine.sh
         run: timeout -v 15m sudo bash -x ./.ci/prepare_machine.sh
@@ -41,7 +33,8 @@ jobs:
             ${{ env.THRUK_CRITIC_CACHE_FILE }}
           key: thruk-test-cache
       - name: make cache files writable
-        run: "sudo chown -R naemon: ${{ env.THRUK_TEST_MODULES_CACHE }} ${{ env.THRUK_CRITIC_CACHE_FILE }} || :"
+        run: "sudo chown -R naemon: ${{ env.THRUK_TEST_MODULES_CACHE }} ${{ env.THRUK_CRITIC_CACHE_FILE
+          }} || :"
       - name: make citest
         run: |
           timeout -v 90m sudo su naemon -c 'eval $(perl -I ~/perl5/lib/perl5/ -Mlocal::lib) && HARNESS_TIMER=1 stdbuf -o0 -e0 make citest'
